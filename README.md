@@ -2,6 +2,8 @@
 
 Aplikasi web modern untuk menghitung dan menganalisis **Quality of Service (QoS)** pada jaringan menggunakan data dari Wireshark. Dilengkapi dengan kategori TIPHON (standar telekomunikasi Indonesia) dan visualisasi hasil dalam bentuk PNG yang siap download.
 
+🌐 **Live Demo**: https://qos-calculator.vercel.app/
+
 ---
 
 ## 🎯 Fitur Utama
@@ -82,38 +84,45 @@ Packet Loss = (Paket Hilang / Paket Terkirim) × 100
 ## 🚀 Cara Menggunakan
 
 ### **Setup Awal**
-1. Letakkan folder di folder `htdocs` (untuk XAMPP)
-2. Akses via browser: `http://localhost/QoS%20Calculator`
+
+Aplikasi ini 100% statis (*client-side* HTML/CSS/JavaScript) tanpa backend maupun database, sehingga bisa dijalankan dengan beberapa cara:
+
+1. **Langsung Online (Paling Praktis)**
+   - Buka langsung di browser: https://qos-calculator.vercel.app/
+2. **VS Code Live Server / Server Statis Lokal**
+   - Buka folder proyek di VS Code, instal ekstensi **Live Server**, lalu klik **Go Live** pada `index.html`.
+   - Alternatif terminal: jalankan `python -m http.server 8000` atau `npx serve .` di dalam folder proyek.
+3. **Buka File Langsung**
+   - Klik dua kali `index.html` untuk membukanya langsung di browser.
+4. **XAMPP (Opsional)**
+   - Letakkan folder di dalam `htdocs` lalu akses `http://localhost/QoS%20Calculator`.
 
 ### **Metode 1: Import CSV dari Wireshark (Otomatis)**
 1. **Capture traffic di Wireshark**
 2. **Export sebagai CSV**:
    - Menu: File → Export Packet Dissections → As CSV
 3. **Upload ke aplikasi**:
-   - Drag & drop ke area upload atau klik "Pilih File CSV"
-   - Delay & Jitter akan otomatis terisi
-   - Klik "Hitung Delay" dan "Hitung Jitter"
+   - Drag & drop ke area upload atau klik **"Pilih File CSV"**
+   - **Delay & Jitter** akan otomatis terisi sekaligus langsung dihitung (muncul badge `auto`)
+   - Jika Anda mengedit nilainya secara manual setelah itu, badge `auto` otomatis hilang — klik **"Hitung Delay"** / **"Hitung Jitter"** untuk menghitung ulang
 
 ### **Metode 2: Input Manual**
 1. **Delay Card**:
-   - Total Delay: Hitung dari capture atau masukkan manual
-   - Jumlah Paket: Dari Statistics → Summary di Wireshark
-
+   - Total Delay: Jumlah delta time dari capture atau hitung di Excel (`SUM` kolom `Time 2 − Time 1`)
+   - Jumlah Paket: Dari `Statistics → Capture File Properties → Packets (Captured)`
 2. **Jitter Card**:
-   - Total Jitter: Hitung variasi delta time
-   - Jumlah Paket: Sama dengan Delay
-
+   - Total Jitter: Jumlah variasi antar-delay absolut (`Σ |Delay 2 − Delay 1|`, atau di Excel `=ABS(Delay 2 − Delay 1)`)
+   - Jumlah Paket: Sama dengan Delay (`Packets (Captured)`)
 3. **Throughput Card**:
-   - Total Bytes: Dari Capture File Properties → Bytes (Captured)
-   - Time Span: Dari Capture File Properties → Time span (detik)
-
+   - Total Bytes: Dari `Statistics → Capture File Properties → Bytes (Captured)`
+   - Time Span: Dari `Statistics → Capture File Properties → Time span, s` (detik)
 4. **Packet Loss Card**:
-   - Paket Terkirim: Total paket diterima
-   - Paket Hilang: Filter dengan `tcp.analysis.lost_segment`
+   - Paket Terkirim: Total paket tertangkap (`Statistics → Capture File Properties → Packets (Captured)`)
+   - Paket Hilang: Filter dengan `tcp.analysis.lost_segment` di Wireshark, lalu lihat angka **Displayed**
 
 ### **Download Hasil**
-- Klik **"⬇ Download Hasil"** untuk satu kartu
-- Klik **"⬇ Download Semua Hasil"** untuk semua kartu sekaligus
+- Klik **"⬇ Download Hasil"** untuk mengunduh satu kartu sebagai PNG
+- Klik **"⬇ Download Semua Hasil"** untuk menggabungkan semua kartu yang sudah dihitung (1–4 kartu) dalam satu gambar PNG — tombol aktif otomatis setelah minimal 1 parameter dihitung
 - File PNG siap untuk laporan atau presentasi
 
 ---
@@ -177,9 +186,9 @@ QoS Calculator/
 
 - **HTML5** — Struktur semantic
 - **CSS3** — Grid, Flexbox, Animasi, Custom Properties
-- **Vanilla JavaScript** — No external dependencies
+- **Vanilla JavaScript** — No external JS dependencies
 - **Canvas API** — Untuk rendering PNG
-- **Bootstrap 5** — Icons & utilities
+- **Bootstrap 5 CSS & Bootstrap Icons** — Styling dasar & ikon (via CDN)
 - **Google Fonts** — DM Sans, DM Mono, DM Serif Display
 
 ---
@@ -192,18 +201,18 @@ QoS Calculator/
 - Smooth animations & transitions
 - Clear typography hierarchy
 
-### **Interaktivity**
-- **Info Buttons**: Hover/tap untuk lihat rumus matematika
-- **Auto-fill Badge**: Indikasi field terisi dari CSV
+### **Interactivity**
+- **Info Buttons**: Hover/tap untuk lihat rumus matematika & sumber data Wireshark
+- **Auto-fill Badge**: Indikasi field terisi dari CSV (otomatis hilang saat diedit manual)
 - **Error Messages**: Validasi input yang informatif
 - **Keyboard Support**: Enter untuk calculate
 - **TIPHON Toggle**: Show/hide kategori status
 
 ### **Download System**
-- Canvas-based rendering untuk PNG
-- Individual atau bulk download
-- Watermark profesional
-- Deskriptif filename (delay.png, jitter.png, dll)
+- Canvas-based rendering untuk PNG (resolusi 2x)
+- Individual atau bulk download (`semua-hasil-qos.png`) dengan tinggi kartu seragam per baris
+- Header label metrik (`DELAY · HASIL`, `JITTER · HASIL`, dst.) & watermark profesional
+- Deskriptif filename (`delay.png`, `jitter.png`, `throughput.png`, `packet-loss.png`)
 
 ---
 
@@ -227,9 +236,9 @@ QoS Calculator/
 
 **Langkah:**
 1. Capture traffic video call dengan Wireshark (10 menit)
-2. Export sebagai CSV
-3. Upload ke aplikasi
-4. **Hasil otomatis:**
+2. Export sebagai CSV lalu upload ke aplikasi untuk mengisi & menghitung otomatis **Delay** dan **Jitter**
+3. Masukkan data dari **Capture File Properties** & filter `tcp.analysis.lost_segment` untuk menghitung **Throughput** dan **Packet Loss**
+4. **Hasil:**
    - Delay: 45ms (🟢 Level 4 - Sangat Bagus)
    - Jitter: 12ms (🔵 Level 3 - Bagus)
    - Throughput: 2500 Kbits/s (🟢 Level 4 - Sangat Baik)
@@ -246,12 +255,12 @@ QoS Calculator/
 - ✓ Minimal 2 paket dalam data
 
 ### **Hasil tidak muncul**
-- ✓ Validasi input sudah bernilai > 0
+- ✓ Pastikan input memenuhi syarat (field paket harus bilangan bulat; `Total Bytes`, `Time Span`, dan `Paket Terkirim` harus `> 0`; `Total Delay`, `Total Jitter`, dan `Paket Hilang` boleh `≥ 0`)
 - ✓ Buka console browser (F12) untuk error
 - ✓ Reload halaman jika ada issue
 
 ### **Download PNG gagal**
-- ✓ Pastikan hasil sudah dihitung
+- ✓ Pastikan minimal satu hasil sudah dihitung
 - ✓ Gunakan browser modern (Chrome, Firefox, Safari, Edge)
 - ✓ Clear cache browser jika perlu
 
@@ -261,8 +270,8 @@ QoS Calculator/
 
 - 📊 Capture minimal 100+ paket untuk hasil akurat
 - 🔍 Gunakan filter Wireshark untuk traffic spesifik
-- 📱 Responsive design cocok untuk laptop & tablet
-- 🌐 Bisa run offline setelah di-load (no internet needed)
+- 📱 Responsive design cocok untuk laptop, tablet, & ponsel
+- 🌐 Berjalan 100% di sisi klien (browser) tanpa backend/database; koneksi internet hanya diperlukan saat memuat halaman untuk font & ikon dari CDN
 - 📈 TIPHON categories mengikuti standar industri telekomunikasi Indonesia
 
 ---
@@ -276,6 +285,6 @@ Bebas digunakan, dimodifikasi, dan didistribusikan untuk keperluan apapun (pendi
 ---
 
 **Author**: M. Fahrul Alfanani  
-**Version**: 1.0.0  
-**Last Updated**: 2026-04-13  
+**Version**: 1.1.0  
+**Last Updated**: 2026-12-01  
 **Status**: Production Ready ✅
