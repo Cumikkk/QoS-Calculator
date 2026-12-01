@@ -74,17 +74,17 @@
     </div>
     <div class="card-body-qos">
       <div class="input-row">
-        <label>Total Delay</label>
+        <label for="dl-total">Total Delay</label>
         <input type="number" id="dl-total" placeholder="5.662696" min="0" step="any" />
         <span class="unit">detik</span>
       </div>
       <div class="input-row">
-        <label>Jumlah Paket</label>
-        <input type="number" id="dl-paket" placeholder="665" min="1" />
+        <label for="dl-paket">Jumlah Paket</label>
+        <input type="number" id="dl-paket" placeholder="665" min="2" step="1" />
         <span class="unit">paket</span>
       </div>
       <p class="manual-hint"><i class="bi bi-lightbulb"></i> Upload CSV di atas untuk mengisi &amp; menghitung otomatis</p>
-      <div class="input-error" id="dl-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Jumlah Paket minimal 2)</div>
+      <div class="input-error" id="dl-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Total Delay ≥ 0, Jumlah Paket bilangan bulat ≥ 2)</div>
       <button class="btn-hitung" onclick="hitungDelay()">Hitung Delay</button>
       <div class="result-area" id="dl-result">
         <div class="result-label">Hasil</div>
@@ -105,17 +105,17 @@
     </div>
     <div class="card-body-qos">
       <div class="input-row">
-        <label>Total Jitter</label>
+        <label for="jt-total">Total Jitter</label>
         <input type="number" id="jt-total" placeholder="0.127412" min="0" step="any" />
         <span class="unit">detik</span>
       </div>
       <div class="input-row">
-        <label>Jumlah Paket</label>
-        <input type="number" id="jt-paket" placeholder="665" min="1" />
+        <label for="jt-paket">Jumlah Paket</label>
+        <input type="number" id="jt-paket" placeholder="665" min="2" step="1" />
         <span class="unit">paket</span>
       </div>
       <p class="manual-hint"><i class="bi bi-lightbulb"></i> Upload CSV di atas untuk mengisi &amp; menghitung otomatis</p>
-      <div class="input-error" id="jt-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Jumlah Paket minimal 2)</div>
+      <div class="input-error" id="jt-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Total Jitter ≥ 0, Jumlah Paket bilangan bulat ≥ 2)</div>
       <button class="btn-hitung" onclick="hitungJitter()">Hitung Jitter</button>
       <div class="result-area" id="jt-result">
         <div class="result-label">Hasil</div>
@@ -135,12 +135,12 @@
     </div>
     <div class="card-body-qos">
       <div class="input-row">
-        <label>Total Bytes</label>
+        <label for="tp-bytes">Total Bytes</label>
         <input type="number" id="tp-bytes" placeholder="581546" min="0" />
         <span class="unit">bytes</span>
       </div>
       <div class="input-row">
-        <label>Time Span</label>
+        <label for="tp-time">Time Span</label>
         <input type="number" id="tp-time" placeholder="5.663" min="0" step="any" />
         <span class="unit">detik</span>
       </div>
@@ -165,17 +165,17 @@
     </div>
     <div class="card-body-qos">
       <div class="input-row">
-        <label>Paket Terkirim</label>
-        <input type="number" id="pl-terkirim" placeholder="130073" min="1" />
+        <label for="pl-terkirim">Paket Terkirim</label>
+        <input type="number" id="pl-terkirim" placeholder="130073" min="1" step="1" />
         <span class="unit">paket</span>
       </div>
       <div class="input-row">
-        <label>Paket Hilang</label>
-        <input type="number" id="pl-hilang" placeholder="146" min="0" />
+        <label for="pl-hilang">Paket Hilang</label>
+        <input type="number" id="pl-hilang" placeholder="146" min="0" step="1" />
         <span class="unit">paket</span>
       </div>
       <p class="manual-hint"><i class="bi bi-info-circle"></i> Gunakan filter <code>tcp.analysis.lost_segment</code> di Wireshark, lalu lihat jumlah <strong>Displayed</strong></p>
-      <div class="input-error" id="pl-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Paket Hilang ≤ Paket Terkirim)</div>
+      <div class="input-error" id="pl-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Paket bilangan bulat, Terkirim ≥ 1, Hilang ≤ Terkirim)</div>
       <button class="btn-hitung" onclick="hitungPacketLoss()">Hitung Packet Loss</button>
       <div class="result-area" id="pl-result">
         <div class="result-label">Hasil</div>
@@ -266,8 +266,8 @@
   <div class="popover-vars">
     <div class="popover-var-item">
       <div class="popover-var-name">Total Jitter</div>
-      <div class="popover-var-desc">Jumlah seluruh variasi antar delay. Dihitung sebagai Delay 2 − Delay 1, bisa bernilai positif maupun negatif.</div>
-      <div class="popover-var-src"><i class="bi bi-geo-alt"></i> Excel: SUM kolom Jitter (Delay 2 − Delay 1)</div>
+      <div class="popover-var-desc">Jumlah seluruh variasi antar delay (nilai mutlak |Delay 2 − Delay 1|). Dihitung otomatis jika upload CSV.</div>
+      <div class="popover-var-src"><i class="bi bi-geo-alt"></i> Excel: SUM kolom Jitter = ABS(Delay 2 − Delay 1)</div>
     </div>
     <div class="popover-var-item">
       <div class="popover-var-name">Jumlah Paket − 1</div>
@@ -310,7 +310,6 @@
   <p class="qos-footer-sub">Network QoS Calculator · Wireshark Analysis Tool</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="assets/js/calculator.js"></script>
 <script src="assets/js/csv-parser.js"></script>
 <script src="assets/js/main.js"></script>

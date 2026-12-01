@@ -13,13 +13,13 @@ document.addEventListener("DOMContentLoaded", () => {
   tiphonToggle.addEventListener("change", applyTiphonToggle);
   applyTiphonToggle();
 
-  const isTouch = () => window.matchMedia("(hover: none)").matches;
   const allPopovers = document.querySelectorAll(".info-popover");
   const allBtns = document.querySelectorAll(".info-btn");
+  let lastPointerType = "mouse";
 
   function positionPopover(btn, popover) {
     const rect = btn.getBoundingClientRect();
-    const popWidth = 280;
+    const popWidth = popover.offsetWidth || 280;
     const popHeight = popover.offsetHeight;
     const gap = 10;
     const margin = 8;
@@ -45,7 +45,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function closeAll(exceptPopover) {
     allPopovers.forEach((p) => {
-      if (p !== exceptPopover) p.classList.remove("show");
+      if (p !== exceptPopover) {
+        p.classList.remove("show");
+        delete p.dataset.pinned;
+      }
     });
     allBtns.forEach((b) => {
       if (document.getElementById(b.dataset.popover) !== exceptPopover)
@@ -53,46 +56,75 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function openPopover(btn, popover, pinned = false) {
+    closeAll(popover);
+    popover.classList.add("show");
+    if (pinned) popover.dataset.pinned = "true";
+    positionPopover(btn, popover);
+    btn.classList.add("active");
+  }
+
   allBtns.forEach((btn) => {
     const popover = document.getElementById(btn.dataset.popover);
     const accent = btn.dataset.accent;
     popover.style.setProperty("--pop-accent", accent);
-    if (!isTouch()) {
-      btn.addEventListener("mouseenter", () => {
-        closeAll(popover);
-        popover.classList.add("show");
-        positionPopover(btn, popover);
-        btn.classList.add("active");
-      });
-      btn.addEventListener("mouseleave", (e) => {
-        if (!popover.contains(e.relatedTarget)) {
-          popover.classList.remove("show");
-          btn.classList.remove("active");
+
+    btn.addEventListener("pointerdown", (e) => {
+      lastPointerType = e.pointerType || "mouse";
+    });
+
+    btn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      openPopover(btn, popover, popover.dataset.pinned === "true");
+    });
+
+    btn.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (popover.dataset.pinned === "true") return;
+      if (!popover.contains(e.relatedTarget)) {
+        popover.classList.remove("show");
+        btn.classList.remove("active");
+      }
+    });
+
+    popover.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (popover.dataset.pinned === "true") return;
+      if (e.relatedTarget !== btn) {
+        popover.classList.remove("show");
+        btn.classList.remove("active");
+      }
+    });
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = popover.classList.contains("show");
+      const isPinned = popover.dataset.pinned === "true";
+      if (lastPointerType === "mouse") {
+        if (isOpen && isPinned) {
+          closeAll();
+        } else {
+          openPopover(btn, popover, true);
         }
-      });
-      popover.addEventListener("mouseleave", (e) => {
-        if (e.relatedTarget !== btn) {
-          popover.classList.remove("show");
-          btn.classList.remove("active");
+      } else {
+        if (isOpen) {
+          closeAll();
+        } else {
+          openPopover(btn, popover, true);
         }
-      });
-    } else {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isOpen = popover.classList.contains("show");
-        closeAll();
-        if (!isOpen) {
-          popover.classList.add("show");
-          positionPopover(btn, popover);
-          btn.classList.add("active");
-        }
-      });
-    }
+      }
+    });
+  });
+
+  allPopovers.forEach((popover) => {
+    popover.addEventListener("click", (e) => e.stopPropagation());
   });
 
   document.addEventListener("click", () => {
-    if (isTouch()) closeAll();
+    closeAll();
   });
+
+  updateDownloadAllState();
 
   window.addEventListener(
     "scroll",
@@ -187,11 +219,31 @@ function measureCardHeight(steps, tiphon) {
   return h;
 }
 
+function measureStepOpWidth(ctx, steps) {
+  ctx.font = `400 13px ${FONT_MONO}`;
+  const maxOpW = steps.reduce(
+    (max, s) => Math.max(max, ctx.measureText(s.op).width),
+    0,
+  );
+  return Math.max(100, Math.ceil(maxOpW) + 14);
+}
+
+function measureCardWidth(ctx, steps) {
+  const opW = measureStepOpWidth(ctx, steps);
+  ctx.font = `500 13px ${FONT_MONO}`;
+  const maxValW = steps.reduce(
+    (max, s) => Math.max(max, ctx.measureText(s.val).width),
+    0,
+  );
+  return Math.max(CARD_W, Math.ceil(CARD_PAD * 2 + opW + maxValW));
+}
+
 function drawCard(ctx, resultId, x, y, cardW) {
   const cfg = CARD_CONFIG[resultId];
   const steps = readSteps(resultId);
   const tiphon = readTiphon(resultId);
   const cardH = measureCardHeight(steps, tiphon);
+  const opW = measureStepOpWidth(ctx, steps);
 
   // background
   ctx.fillStyle = "#ffffff";
@@ -230,7 +282,6 @@ function drawCard(ctx, resultId, x, y, cardW) {
 
   // steps
   steps.forEach((s) => {
-    const opW = 160;
     ctx.font = `400 13px ${FONT_MONO}`;
     ctx.fillStyle = "#8a7f72";
     ctx.fillText(s.op, x + CARD_PAD, cy);
@@ -327,13 +378,13 @@ function buildCanvas(ids) {
   const COLS = ids.length === 1 ? 1 : 2;
   const ROWS = Math.ceil(ids.length / COLS);
 
-  const dummy = document.createElement("canvas");
-  const dctx = dummy.getContext("2d");
-  const heights = ids.map((id) => {
-    const steps = readSteps(id);
-    const tiphon = readTiphon(id);
-    return measureCardHeight(steps, tiphon);
-  });
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const cardW = Math.max(
+    CARD_W,
+    ...ids.map((id) => measureCardWidth(ctx, readSteps(id))),
+  );
 
   // tinggi per baris = card tertinggi di baris itu
   const rowHeights = [];
@@ -349,14 +400,12 @@ function buildCanvas(ids) {
     rowHeights.push(rowH);
   }
 
-  const totalW = PAD + COLS * CARD_W + (COLS - 1) * GAP + PAD;
+  const totalW = PAD + COLS * cardW + (COLS - 1) * GAP + PAD;
   const totalH =
     PAD + rowHeights.reduce((a, b) => a + b, 0) + (ROWS - 1) * GAP + PAD + 20;
 
-  const canvas = document.createElement("canvas");
   canvas.width = totalW * SCALE;
   canvas.height = totalH * SCALE;
-  const ctx = canvas.getContext("2d");
   ctx.scale(SCALE, SCALE);
 
   // background
@@ -373,12 +422,28 @@ function buildCanvas(ids) {
   ids.forEach((id, i) => {
     const col = i % COLS;
     const row = Math.floor(i / COLS);
-    const x = PAD + col * (CARD_W + GAP);
+    const x = PAD + col * (cardW + GAP);
     const y = PAD + rowHeights.slice(0, row).reduce((a, b) => a + b + GAP, 0);
-    drawCard(ctx, id, x, y, CARD_W);
+    drawCard(ctx, id, x, y, cardW);
   });
 
   return canvas;
+}
+
+function getVisibleResultIds() {
+  return ["dl-result", "jt-result", "tp-result", "pl-result"].filter((id) =>
+    document.getElementById(id)?.classList.contains("show"),
+  );
+}
+
+function updateDownloadAllState() {
+  const btn = document.querySelector(".btn-download-all");
+  if (!btn) return;
+  const hasResults = getVisibleResultIds().length > 0;
+  btn.disabled = !hasResults;
+  btn.title = hasResults
+    ? "Download semua hasil yang sudah dihitung sebagai PNG"
+    : "Hitung minimal satu parameter terlebih dahulu";
 }
 
 function downloadResult(resultId) {
@@ -400,9 +465,7 @@ function downloadResult(resultId) {
 }
 
 function downloadAllResults() {
-  const ids = ["dl-result", "jt-result", "tp-result", "pl-result"].filter(
-    (id) => document.getElementById(id)?.classList.contains("show"),
-  );
+  const ids = getVisibleResultIds();
   if (ids.length === 0) return;
 
   const canvas = buildCanvas(ids);

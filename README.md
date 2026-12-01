@@ -49,7 +49,7 @@ Standar telekomunikasi Indonesia dengan 5 level indeks:
 
 ### **Delay (ms)**
 ```
-Delay = (Total Delay) / (Jumlah Paket) × 1000
+Delay = (Total Delay) / (Jumlah Paket − 1) × 1000
 ```
 - **Sumber Data**: Total delta time dari CSV Wireshark atau manual
 - **Satuan Hasil**: Milidetik (ms)
@@ -65,7 +65,7 @@ Jitter = (Total Jitter) / (Jumlah Paket − 1) × 1000
 ```
 Throughput = (Total Bytes / Time Span) × 8 / 1000
 ```
-- **Total Bytes**: Dari Capture File Properties → Bytes (Displayed)
+- **Total Bytes**: Dari Capture File Properties → Bytes (Captured)
 - **Time Span**: Selisih waktu paket pertama dan terakhir (detik)
 - **Satuan Hasil**: Kilobit per detik (Kbits/s)
 
@@ -104,7 +104,7 @@ Packet Loss = (Paket Hilang / Paket Terkirim) × 100
    - Jumlah Paket: Sama dengan Delay
 
 3. **Throughput Card**:
-   - Total Bytes: Dari Capture File Properties → Bytes (Displayed)
+   - Total Bytes: Dari Capture File Properties → Bytes (Captured)
    - Time Span: Dari Capture File Properties → Time span (detik)
 
 4. **Packet Loss Card**:
@@ -211,13 +211,13 @@ QoS Calculator/
 
 | Field | Min | Persyaratan |
 |-------|-----|------------|
-| Total Delay | 0 | Harus > 0 |
-| Jumlah Paket | 1 | Harus ≥ 1 |
-| Total Jitter | 0 | ≥ 0, Paket ≥ 2 |
+| Total Delay | 0 | Harus ≥ 0 |
+| Jumlah Paket | 2 | Bilangan bulat ≥ 2 |
+| Total Jitter | 0 | ≥ 0, Paket bilangan bulat ≥ 2 |
 | Total Bytes | 0 | Harus > 0 |
 | Time Span | 0 | Harus > 0 |
-| Paket Terkirim | 1 | Harus > 0 |
-| Paket Hilang | 0 | ≥ 0, ≤ Terkirim |
+| Paket Terkirim | 1 | Bilangan bulat ≥ 1 |
+| Paket Hilang | 0 | Bilangan bulat ≥ 0, ≤ Terkirim |
 
 ---
 
@@ -231,7 +231,7 @@ QoS Calculator/
 3. Upload ke aplikasi
 4. **Hasil otomatis:**
    - Delay: 45ms (🟢 Level 4 - Sangat Bagus)
-   - Jitter: 12ms (🟢 Level 4 - Bagus)
+   - Jitter: 12ms (🔵 Level 3 - Bagus)
    - Throughput: 2500 Kbits/s (🟢 Level 4 - Sangat Baik)
    - Packet Loss: 0.5% (🟢 Level 4 - Sangat Bagus)
 5. Download laporan visual untuk presentasi/dokumentasi

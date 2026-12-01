@@ -1,10 +1,10 @@
 function parseCSV(text) {
-  const lines = text.trim().split("\n");
+  const lines = text.trim().split(/\r?\n/);
   if (lines.length < 2) throw new Error("CSV terlalu pendek");
 
-  const header = lines[0]
-    .split(",")
-    .map((h) => h.replace(/"/g, "").trim().toLowerCase());
+  const header = splitCSVLine(lines[0]).map((h) =>
+    h.replace(/"/g, "").trim().toLowerCase(),
+  );
   const timeIdx = header.findIndex((h) => h === "time");
 
   if (timeIdx === -1) throw new Error('Kolom "Time" tidak ditemukan di CSV');
@@ -31,9 +31,7 @@ function parseCSV(text) {
 
   const deltaJitter = [];
   for (let i = 0; i < deltaTime.length - 1; i++) {
-    const j_col = deltaTime[i] - deltaTime[i + 1];
-    const k_col = deltaTime[i + 1];
-    deltaJitter.push(k_col - j_col);
+    deltaJitter.push(Math.abs(deltaTime[i + 1] - deltaTime[i]));
   }
 
   const totalJitter = deltaJitter.reduce((a, b) => a + b, 0);
@@ -99,8 +97,24 @@ function initCSV() {
   const dropArea = document.getElementById("csv-drop");
   const fileInput = document.getElementById("csv-file");
 
+  const autofillGroups = [
+    { ids: ["dl-total", "dl-paket"], badgeId: "dl-autofill" },
+    { ids: ["jt-total", "jt-paket"], badgeId: "jt-autofill" },
+  ];
+
+  autofillGroups.forEach(({ ids, badgeId }) => {
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        el.classList.remove("autofilled");
+        document.getElementById(badgeId)?.classList.remove("show");
+      });
+    });
+  });
+
   function processFile(file) {
-    if (!file || !file.name.endsWith(".csv")) {
+    if (!file || !/\.csv$/i.test(file.name)) {
       showStatus("error", "File harus berformat .csv");
       return;
     }
@@ -123,6 +137,9 @@ function initCSV() {
           showStatus("error", err.message);
         }
       }, 600);
+    };
+    reader.onerror = () => {
+      showStatus("error", "Gagal membaca file CSV");
     };
     reader.readAsText(file);
   }

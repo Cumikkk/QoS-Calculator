@@ -75,9 +75,10 @@ function tiphonPacketLoss(pct) {
 function hitungThroughput() {
   const bytes = parseFloat(document.getElementById("tp-bytes").value);
   const time = parseFloat(document.getElementById("tp-time").value);
-  if (!bytes || !time || bytes <= 0 || time <= 0) {
+  if (isNaN(bytes) || isNaN(time) || bytes <= 0 || time <= 0) {
     showError("tp-err", true);
     document.getElementById("tp-result").classList.remove("show");
+    window.updateDownloadAllState?.();
     return;
   }
   showError("tp-err", false);
@@ -95,14 +96,22 @@ function hitungThroughput() {
   const t = tiphonThroughput(bitsPerSec);
   renderTiphon("tp-tiphon", t.kategori, t.indeks, "Throughput");
   document.getElementById("tp-result").classList.add("show");
+  window.updateDownloadAllState?.();
 }
 
 function hitungDelay() {
   const total = parseFloat(document.getElementById("dl-total").value);
   const paket = parseFloat(document.getElementById("dl-paket").value);
-  if (!total || !paket || total <= 0 || paket <= 1) {
+  if (
+    isNaN(total) ||
+    isNaN(paket) ||
+    total < 0 ||
+    !Number.isInteger(paket) ||
+    paket <= 1
+  ) {
     showError("dl-err", true);
     document.getElementById("dl-result").classList.remove("show");
+    window.updateDownloadAllState?.();
     return;
   }
   showError("dl-err", false);
@@ -118,14 +127,22 @@ function hitungDelay() {
   const t = tiphonDelay(avgMs);
   renderTiphon("dl-tiphon", t.kategori, t.indeks, "Delay");
   document.getElementById("dl-result").classList.add("show");
+  window.updateDownloadAllState?.();
 }
 
 function hitungJitter() {
   const total = parseFloat(document.getElementById("jt-total").value);
   const paket = parseFloat(document.getElementById("jt-paket").value);
-  if (isNaN(total) || !paket || total < 0 || paket <= 1) {
+  if (
+    isNaN(total) ||
+    isNaN(paket) ||
+    total < 0 ||
+    !Number.isInteger(paket) ||
+    paket <= 1
+  ) {
     showError("jt-err", true);
     document.getElementById("jt-result").classList.remove("show");
+    window.updateDownloadAllState?.();
     return;
   }
   showError("jt-err", false);
@@ -141,6 +158,7 @@ function hitungJitter() {
   const t = tiphonJitter(avgMs);
   renderTiphon("jt-tiphon", t.kategori, t.indeks, "Jitter");
   document.getElementById("jt-result").classList.add("show");
+  window.updateDownloadAllState?.();
 }
 
 function hitungPacketLoss() {
@@ -149,12 +167,15 @@ function hitungPacketLoss() {
   if (
     isNaN(terkirim) ||
     isNaN(hilang) ||
+    !Number.isInteger(terkirim) ||
+    !Number.isInteger(hilang) ||
     terkirim <= 0 ||
     hilang < 0 ||
     hilang > terkirim
   ) {
     showError("pl-err", true);
     document.getElementById("pl-result").classList.remove("show");
+    window.updateDownloadAllState?.();
     return;
   }
   showError("pl-err", false);
@@ -172,7 +193,7 @@ function hitungPacketLoss() {
       op: "Packet Loss =",
       val: `(${fmt(hilang, 0)} / ${fmt(terkirim, 0)}) × 100`,
     },
-    { op: "=", val: `${ratio.toFixed(9)} × 100` },
+    { op: "=", val: `${fmt(ratio, 9)} × 100` },
     { op: "=", val: `${fmt(persen, 3)} %` },
   ]);
 
@@ -180,4 +201,5 @@ function hitungPacketLoss() {
   renderTiphon("pl-tiphon", t.kategori, t.indeks, "Packet Loss");
 
   document.getElementById("pl-result").classList.add("show");
+  window.updateDownloadAllState?.();
 }

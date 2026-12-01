@@ -710,31 +710,6 @@ body {
 /* tiphon hidden state */
 .tiphon-hidden .tiphon-badge { display: none !important; }
 
-/* packet loss bar */
-.loss-bar-wrap { margin-top: 0.75rem; }
-
-.loss-bar-track {
-  height: 8px;
-  background: var(--border);
-  border-radius: 99px;
-  overflow: hidden;
-  margin-bottom: 0.4rem;
-}
-
-.loss-bar-fill {
-  height: 100%;
-  border-radius: 99px;
-  transition: width 0.6s cubic-bezier(.4,0,.2,1);
-}
-
-.loss-status {
-  font-size: 0.75rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
 .input-error {
   font-size: 0.72rem;
   color: #c0392b;
@@ -820,13 +795,18 @@ body {
   gap: 0.4rem;
 }
 
-.btn-download-all:hover {
+.btn-download-all:hover:not(:disabled) {
   background: var(--accent);
   color: #fff;
   transform: translateY(-1px);
 }
 
-.btn-download-all:active { transform: translateY(0); }
+.btn-download-all:active:not(:disabled) { transform: translateY(0); }
+
+.btn-download-all:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
 /* ── Responsive ────────────────────────────────────────────────────────────── */
 
