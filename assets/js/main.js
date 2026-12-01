@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function positionPopover(btn, popover) {
     const rect = btn.getBoundingClientRect();
-    const popWidth = popover.offsetWidth || 280;
+    const popWidth = popover.offsetWidth || 300;
     const popHeight = popover.offsetHeight;
     const gap = 10;
     const margin = 8;
@@ -27,18 +27,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const spaceAbove = rect.top;
     let top, left;
     if (spaceBelow >= popHeight + gap || spaceBelow >= spaceAbove) {
-      top = rect.bottom + gap + window.scrollY;
+      top = rect.bottom + gap;
       popover.classList.remove("arrow-bottom");
       popover.classList.add("arrow-top");
     } else {
-      top = rect.top - popHeight - gap + window.scrollY;
+      top = rect.top - popHeight - gap;
       popover.classList.remove("arrow-top");
       popover.classList.add("arrow-bottom");
     }
-    left = rect.right - popWidth + window.scrollX;
+    top = Math.max(margin, Math.min(top, window.innerHeight - popHeight - margin));
+    left = rect.right - popWidth;
     if (left < margin) left = margin;
     if (left + popWidth > window.innerWidth - margin)
       left = window.innerWidth - popWidth - margin;
+
+    const btnCenterX = rect.left + rect.width / 2;
+    const arrowRight = Math.max(
+      12,
+      Math.min(popWidth - 26, left + popWidth - btnCenterX - 6),
+    );
+    popover.style.setProperty("--pop-arrow-right", arrowRight + "px");
     popover.style.top = top + "px";
     popover.style.left = left + "px";
   }
@@ -238,11 +246,11 @@ function measureCardWidth(ctx, steps) {
   return Math.max(CARD_W, Math.ceil(CARD_PAD * 2 + opW + maxValW));
 }
 
-function drawCard(ctx, resultId, x, y, cardW) {
+function drawCard(ctx, resultId, x, y, cardW, minCardH = 0) {
   const cfg = CARD_CONFIG[resultId];
   const steps = readSteps(resultId);
   const tiphon = readTiphon(resultId);
-  const cardH = measureCardHeight(steps, tiphon);
+  const cardH = Math.max(measureCardHeight(steps, tiphon), minCardH);
   const opW = measureStepOpWidth(ctx, steps);
 
   // background
@@ -250,24 +258,27 @@ function drawCard(ctx, resultId, x, y, cardW) {
   roundRect(ctx, x, y, cardW, cardH, 12);
   ctx.fill();
 
+  // accent top bar clipped to card's rounded top corners
+  ctx.save();
+  roundRect(ctx, x, y, cardW, cardH, 12);
+  ctx.clip();
+  ctx.fillStyle = cfg.accent;
+  ctx.fillRect(x, y, cardW, 4);
+  ctx.restore();
+
   // border
   ctx.strokeStyle = "#e0dbd0";
   ctx.lineWidth = 1;
   roundRect(ctx, x, y, cardW, cardH, 12);
   ctx.stroke();
 
-  // accent top bar
-  ctx.fillStyle = cfg.accent;
-  roundRectTop(ctx, x, y, cardW, 4, 12);
-  ctx.fill();
-
   let cy = y + CARD_PAD;
 
-  // label "HASIL"
+  // label "<METRIC> · HASIL"
   ctx.font = `600 11px ${FONT_SANS}`;
   ctx.fillStyle = cfg.accent;
   ctx.letterSpacing = "2px";
-  ctx.fillText("HASIL", x + CARD_PAD, cy);
+  ctx.fillText(`${cfg.label.toUpperCase()} · HASIL`, x + CARD_PAD, cy);
   ctx.letterSpacing = "0px";
 
   // divider line after label
@@ -294,53 +305,52 @@ function drawCard(ctx, resultId, x, y, cardW) {
 
   cy += 6;
 
-  // tiphon badge
+  // tiphon badge (selalu sejajar rapi di bagian bawah kartu)
   if (tiphon) {
     const tc = TIPHON_COLORS[tiphon.lvl] || TIPHON_COLORS[4];
     const bx = x + CARD_PAD;
     const bw = cardW - CARD_PAD * 2;
     const bh = 60;
+    const by = Math.max(cy, y + cardH - CARD_PAD - bh);
 
     // badge bg
     ctx.fillStyle = tc.bg;
-    roundRect(ctx, bx, cy, bw, bh, 7);
+    roundRect(ctx, bx, by, bw, bh, 7);
     ctx.fill();
     ctx.strokeStyle = tc.border;
     ctx.lineWidth = 1;
-    roundRect(ctx, bx, cy, bw, bh, 7);
+    roundRect(ctx, bx, by, bw, bh, 7);
     ctx.stroke();
 
     // dot
     ctx.fillStyle = tc.badge;
     ctx.beginPath();
-    ctx.arc(bx + 20, cy + bh / 2, 7, 0, Math.PI * 2);
+    ctx.arc(bx + 20, by + bh / 2, 7, 0, Math.PI * 2);
     ctx.fill();
 
     // label text
     ctx.font = `600 10px ${FONT_SANS}`;
     ctx.fillStyle = tc.text;
     ctx.globalAlpha = 0.65;
-    ctx.fillText(tiphon.label?.toUpperCase() || "", bx + 38, cy + 20);
+    ctx.fillText(tiphon.label?.toUpperCase() || "", bx + 38, by + 20);
     ctx.globalAlpha = 1;
 
     // kategori text
     ctx.font = `400 15px ${FONT_SERIF}`;
     ctx.fillStyle = tc.text;
-    ctx.fillText(tiphon.kategori || "", bx + 38, cy + 39);
+    ctx.fillText(tiphon.kategori || "", bx + 38, by + 39);
 
     // indeks badge (pill kanan)
     const indeksText = tiphon.indeks || "";
     ctx.font = `500 11px ${FONT_MONO}`;
     const iw = ctx.measureText(indeksText).width + 20;
     const ix = bx + bw - iw - 10;
-    const iy = cy + bh / 2 - 11;
+    const iy = by + bh / 2 - 11;
     ctx.fillStyle = tc.badge;
     roundRect(ctx, ix, iy, iw, 22, 11);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.fillText(indeksText, ix + 10, iy + 15);
-
-    cy += bh + 12;
   }
 
   return cardH;
@@ -355,18 +365,6 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
   ctx.lineTo(x + r, y + h);
   ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-function roundRectTop(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h);
-  ctx.lineTo(x, y + h);
   ctx.lineTo(x, y + r);
   ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
@@ -424,7 +422,7 @@ function buildCanvas(ids) {
     const row = Math.floor(i / COLS);
     const x = PAD + col * (cardW + GAP);
     const y = PAD + rowHeights.slice(0, row).reduce((a, b) => a + b + GAP, 0);
-    drawCard(ctx, id, x, y, cardW);
+    drawCard(ctx, id, x, y, cardW, rowHeights[row]);
   });
 
   return canvas;

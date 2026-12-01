@@ -83,7 +83,7 @@
         <input type="number" id="dl-paket" placeholder="665" min="2" step="1" />
         <span class="unit">paket</span>
       </div>
-      <p class="manual-hint"><i class="bi bi-lightbulb"></i> Upload CSV di atas untuk mengisi &amp; menghitung otomatis</p>
+      <p class="manual-hint"><i class="bi bi-lightbulb"></i><span>Upload CSV di atas untuk mengisi &amp; menghitung otomatis</span></p>
       <div class="input-error" id="dl-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Total Delay ≥ 0, Jumlah Paket bilangan bulat ≥ 2)</div>
       <button class="btn-hitung" onclick="hitungDelay()">Hitung Delay</button>
       <div class="result-area" id="dl-result">
@@ -114,7 +114,7 @@
         <input type="number" id="jt-paket" placeholder="665" min="2" step="1" />
         <span class="unit">paket</span>
       </div>
-      <p class="manual-hint"><i class="bi bi-lightbulb"></i> Upload CSV di atas untuk mengisi &amp; menghitung otomatis</p>
+      <p class="manual-hint"><i class="bi bi-lightbulb"></i><span>Upload CSV di atas untuk mengisi &amp; menghitung otomatis</span></p>
       <div class="input-error" id="jt-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Total Jitter ≥ 0, Jumlah Paket bilangan bulat ≥ 2)</div>
       <button class="btn-hitung" onclick="hitungJitter()">Hitung Jitter</button>
       <div class="result-area" id="jt-result">
@@ -144,7 +144,7 @@
         <input type="number" id="tp-time" placeholder="5.663" min="0" step="any" />
         <span class="unit">detik</span>
       </div>
-      <p class="manual-hint"><i class="bi bi-info-circle"></i> Buka <strong>Statistics → Capture File Properties</strong> di Wireshark</p>
+      <p class="manual-hint"><i class="bi bi-info-circle"></i><span>Buka <strong>Statistics → Capture File Properties</strong> di Wireshark</span></p>
       <div class="input-error" id="tp-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (> 0)</div>
       <button class="btn-hitung" onclick="hitungThroughput()">Hitung Throughput</button>
       <div class="result-area" id="tp-result">
@@ -174,7 +174,7 @@
         <input type="number" id="pl-hilang" placeholder="146" min="0" step="1" />
         <span class="unit">paket</span>
       </div>
-      <p class="manual-hint"><i class="bi bi-info-circle"></i> Gunakan filter <code>tcp.analysis.lost_segment</code> di Wireshark, lalu lihat jumlah <strong>Displayed</strong></p>
+      <p class="manual-hint"><i class="bi bi-info-circle"></i><span>Gunakan filter <code>tcp.analysis.lost_segment</code> di Wireshark, lalu lihat jumlah <strong>Displayed</strong></span></p>
       <div class="input-error" id="pl-err"><i class="bi bi-exclamation-circle"></i> Masukkan nilai yang valid (Paket bilangan bulat, Terkirim ≥ 1, Hilang ≤ Terkirim)</div>
       <button class="btn-hitung" onclick="hitungPacketLoss()">Hitung Packet Loss</button>
       <div class="result-area" id="pl-result">

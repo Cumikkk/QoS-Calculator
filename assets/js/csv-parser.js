@@ -90,7 +90,7 @@ function showStatus(type, msg) {
   };
   const ikon = ikonMap[type] ?? "";
   status.className = `csv-status show ${type}`;
-  status.innerHTML = `${ikon} ${msg}`;
+  status.innerHTML = `${ikon}<span>${msg}</span>`;
 }
 
 function initCSV() {
@@ -107,7 +107,9 @@ function initCSV() {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("input", () => {
-        el.classList.remove("autofilled");
+        ids.forEach((groupId) =>
+          document.getElementById(groupId)?.classList.remove("autofilled"),
+        );
         document.getElementById(badgeId)?.classList.remove("show");
       });
     });
